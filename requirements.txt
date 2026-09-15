@@ -1,1 +1,2 @@
-textual-dev
+textual>=8.0
+tomli-w>=1.0

@@ -14,6 +14,7 @@
   - [Features](#features)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Configuration](#configuration)
 - [Contribute](#contribute)
   - [Contribute as a community](#contribute-as-a-community)
   - [Contribute as a developer](#contribute-as-a-developer)
@@ -24,20 +25,83 @@
 
 ## Introduction
 
-tuirsync is a textual-made terminal front-end for rsync transfers. 
+tuirsync is a textual-made terminal front-end for rsync transfers.
 
 ### Features
 
-- File Transfer via Rsync
-- SSH Management
-  - Loading
-  - Saving
+- Remote-to-remote transfers, relayed through the local machine (rsync
+  supports two remote endpoints in a single invocation).
+- Local ↔ remote and local ↔ local transfers using the same interface.
+- Two connection panes with a source/destination selector.
+- Lazy remote directory browsing over SSH.
+- SSH connection profiles (saving and loading), stored in TOML.
+- Optional rsync flags: archive, compress, delete, dry-run, excludes,
+  bandwidth limit, with a live progress display.
 
 ## Installation
 
-- TODO: Compiled binary to be placed in /usr/bin for usage
+```sh
+python3 -m venv venv
+source venv/bin/activate
+pip install -e .
+```
+
+This installs the `tuirsync` command. During development you also want the
+test dependencies:
+
+```sh
+pip install -e ".[dev]"
+```
+
+Requirements: Python 3.11+, `rsync`, and an `ssh` client. Password
+authentication is handled through OpenSSH's `SSH_ASKPASS` mechanism, so no
+extra tools (such as `sshpass`) are required.
 
 ## Usage
+
+```sh
+tuirsync                 # or: python -m tuirsync
+tuirsync --config /path/to/config.toml
+```
+
+Key bindings:
+
+| Key | Action                       |
+| --- | ---------------------------- |
+| `m` | Open the menu                |
+| `s` | Swap the source/destination  |
+| `x` | Start a transfer             |
+| `r` | Refresh the focused trees    |
+| `d` | Toggle dark/light theme      |
+| `q` | Quit                         |
+
+In the menu, **New Connection** stores a profile, **Load Connection** assigns
+a saved profile to the source or destination pane, and **Change Config
+Location** moves where the config file is stored.
+
+## Configuration
+
+On first run tuirsync asks where to store its configuration (default:
+`~/.config/tuirsync/config.toml`). The chosen path is remembered in a small
+pointer file next to the default location. You can override it with
+`--config PATH` or the `TUIRSYNC_CONFIG` environment variable.
+
+The config file uses TOML:
+
+```toml
+[profiles.server]
+host = "example.com"
+user = "eugene"
+port = 22
+password = "secret"
+path = "/home/eugene"
+```
+
+A profile with an empty `host` represents the local machine.
+
+**Security:** passwords are stored in plaintext. tuirsync enforces mode `0700`
+on the config directory and `0600` on the config file, but you should not
+commit the file to version control or sync it to cloud storage.
 
 ## Contribute
 
